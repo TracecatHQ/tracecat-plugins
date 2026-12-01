@@ -49,7 +49,8 @@ external Tracecat MCP surface one-for-one.
   Every tool is pinned to one table or case and cannot reach any other.
 - Read access covers searching and reading. Read & write adds inserting and updating table rows,
   or updating and commenting on a case. Each tool's schema is authoritative for its arguments.
-- Writes may pause for approval. Resource tools reject `${{ }}` expressions in arguments.
+- Any resource tool, read or write, pauses for approval when the agent's approval rules require
+  it. Resource tool arguments cannot contain `${{`.
 - If no `resource.*` tools are present, say nothing is bound to this agent and that a preset or
   skill can bind tables and cases.
 
