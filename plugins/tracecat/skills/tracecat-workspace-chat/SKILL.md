@@ -41,6 +41,19 @@ external Tracecat MCP surface one-for-one.
 - Publishing, running, deleting, or making externally visible changes still requires the user's
   request or clear task necessity. This adapter changes routing, not authorization.
 
+## Resources
+
+- When the user mentions resources, assume they mean Tracecat resources: the tables and cases
+  bound to this agent. Check MCP resources only if the user names them.
+- Each bound table or case has its own tools, named `resource.<kind>.<name>_<hash>.<operation>`.
+  Every tool is pinned to one table or case and cannot reach any other.
+- Read access covers searching and reading. Read & write adds inserting and updating table rows,
+  or updating and commenting on a case. Each tool's schema is authoritative for its arguments.
+- Any resource tool, read or write, pauses for approval when the agent's approval rules require
+  it. Resource tool arguments cannot contain `${{`.
+- If no `resource.*` tools are present, say nothing is bound to this agent and that a preset or
+  skill can bind tables and cases.
+
 ## When local docs do not answer
 
 Say that the bundled docs do not cover the detail and that Workspace Chat has no internet access.
