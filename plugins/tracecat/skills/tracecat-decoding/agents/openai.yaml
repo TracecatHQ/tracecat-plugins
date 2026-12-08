@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tracecat Decoding"
+  short_description: "Decode, decrypt, decompress, and deobfuscate payloads offline."
+  default_prompt: "Use $tracecat-decoding to decode this payload in the sandbox."

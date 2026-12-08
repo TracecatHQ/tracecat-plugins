@@ -16,7 +16,10 @@ plugins/tracecat/
     ├── tracecat-automation-best-practices/ # workflow, table, run-python, preset authoring
     ├── tracecat-slackbot-best-practices/   # Slack-facing automations and chatops
     ├── tracecat-workspace-chat/            # in-product tool and local-docs adapter
-    └── tracecat-manage-skills/             # transfer a skill directory over MCP
+    ├── tracecat-manage-skills/             # transfer a skill directory over MCP
+    ├── tracecat-static-analysis/           # offline file triage, YARA, secret scanning
+    ├── tracecat-decoding/                  # encoding, crypto, compression
+    └── tracecat-log-analysis/              # duckdb, yq, jq over logs and exports
 ```
 
 Every skill carries an `agents/openai.yaml` interface stub for Codex, and pushes detail into its
@@ -28,6 +31,22 @@ stages `tracecat-workspace-chat`, `tracecat-automation-best-practices`, and
 `tracecat-slackbot-best-practices` from this repository. The Tracecat application image adds the
 matching product documentation under the adapter's `references/docs/` directory at build time, so
 this repository remains the single authoring home for the skills without duplicating product docs.
+
+## Sandbox tools
+
+Tracecat agent sandboxes and `core.script.run_python` ship pinned command-line tools for offline
+analysis. `tracecat-static-analysis` lists them in
+[references/tools.md](plugins/tracecat/skills/tracecat-static-analysis/references/tools.md) and
+covers file triage, YARA, and secret scanning. `tracecat-decoding` covers the CyberChef-style
+recipes: encoding, hashing and decryption, and compression. `tracecat-log-analysis` covers
+querying and building timelines from logs and exports.
+
+| Purpose | Tools |
+| --- | --- |
+| Static analysis | `rg`, `yr` (YARA-X) with the YARA Forge core ruleset, `betterleaks`, `file`, `xxd`, `ssdeep`, `7z` |
+| Data | `python3` (standard library), `duckdb`, `yq`, `jq` (some sandboxes), `openssl` |
+| Shell | coreutils hashing and encoding, `tar`, `gzip`, `iconv`, `grep`, `sed`, `awk`, `perl`, `git` |
+| Runtimes | `node`, `npm`, `npx`, `uv`, `uvx` |
 
 ## Install
 

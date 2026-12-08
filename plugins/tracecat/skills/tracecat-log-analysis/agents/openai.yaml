@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tracecat Log Analysis"
+  short_description: "Query and timeline logs and exports offline with duckdb and yq."
+  default_prompt: "Use $tracecat-log-analysis to analyze these logs in the sandbox."

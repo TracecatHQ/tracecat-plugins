@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tracecat Static Analysis"
+  short_description: "Triage files offline with YARA, secret scanning, and hashing."
+  default_prompt: "Use $tracecat-static-analysis to triage these files in the sandbox."
