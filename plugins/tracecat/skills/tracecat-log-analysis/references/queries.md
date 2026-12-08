@@ -1,7 +1,4 @@
-# Data analysis
-
-Pick the tool by shape: `duckdb` for tables and anything large, `yq` or `jq` for nested
-documents, and Python for logic that SQL cannot express.
+# Queries
 
 ## DuckDB
 
@@ -22,6 +19,19 @@ duckdb -csv -c "..." > out.csv          # or -json, -markdown
   `read_csv('app.log', columns={'line': 'VARCHAR'}, delim=E'\x01', header=false)`.
 - Write a working set with `CREATE TABLE t AS FROM ...` in a file database
   (`duckdb /tmp/case.duckdb`) to query it repeatedly.
+
+Timelines and outliers:
+
+```sql
+-- Events per 5 minutes per user
+SELECT time_bucket(INTERVAL 5 MINUTE, ts::TIMESTAMP) AS bucket, user, count(*) AS n
+FROM 'events.csv' GROUP BY ALL ORDER BY bucket;
+-- First and last sighting of each source IP
+SELECT src_ip, min(ts) AS first_seen, max(ts) AS last_seen, count(*) AS n
+FROM 'events.csv' GROUP BY src_ip ORDER BY first_seen;
+-- Rare values: user agents seen fewer than 3 times
+SELECT user_agent, count(*) AS n FROM 'events.csv' GROUP BY ALL HAVING n < 3;
+```
 
 ## yq and jq
 
@@ -55,8 +65,3 @@ statistics.quantiles(durations, n=100)[98]    # p99
 ```
 
 There is no pandas. Reach for DuckDB before installing packages, which needs internet access.
-
-## Reporting
-
-State the row count you analyzed, the time range, and any rows you dropped or could not parse.
-Show the query you used so the result can be reproduced.

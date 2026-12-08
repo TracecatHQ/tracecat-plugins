@@ -18,7 +18,8 @@ plugins/tracecat/
     ├── tracecat-workspace-chat/            # in-product tool and local-docs adapter
     ├── tracecat-manage-skills/             # transfer a skill directory over MCP
     ├── tracecat-static-analysis/           # offline file triage, YARA, secret scanning
-    └── tracecat-decoding/                  # encoding, crypto, compression
+    ├── tracecat-decoding/                  # encoding, crypto, compression
+    └── tracecat-log-analysis/              # duckdb, yq, jq over logs and exports
 ```
 
 Every skill carries an `agents/openai.yaml` interface stub for Codex, and pushes detail into its
@@ -36,8 +37,9 @@ this repository remains the single authoring home for the skills without duplica
 Tracecat agent sandboxes and `core.script.run_python` ship pinned command-line tools for offline
 analysis. `tracecat-static-analysis` lists them in
 [references/tools.md](plugins/tracecat/skills/tracecat-static-analysis/references/tools.md) and
-covers file triage, YARA, secret scanning, and log and table analysis. `tracecat-decoding`
-covers the CyberChef-style recipes: encoding, hashing and decryption, and compression.
+covers file triage, YARA, and secret scanning. `tracecat-decoding` covers the CyberChef-style
+recipes: encoding, hashing and decryption, and compression. `tracecat-log-analysis` covers
+querying and building timelines from logs and exports.
 
 | Purpose | Tools |
 | --- | --- |
