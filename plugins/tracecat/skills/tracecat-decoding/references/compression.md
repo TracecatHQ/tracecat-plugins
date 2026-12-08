@@ -14,10 +14,12 @@ CHUNK = 64 << 10
 GZIP_OR_ZLIB = partial(zlib.decompressobj, 47)
 RAW_DEFLATE = partial(zlib.decompressobj, -15)
 BZIP2 = bz2.BZ2Decompressor
-XZ = lzma.LZMADecompressor             # also .lzma
+XZ = partial(lzma.LZMADecompressor, lzma.FORMAT_XZ)
+LZMA_ALONE = partial(lzma.LZMADecompressor, lzma.FORMAT_ALONE)   # .lzma
+SINGLE_STREAM = (RAW_DEFLATE, LZMA_ALONE)   # no members or padding to skip
 
 def decompress(data: bytes, new=GZIP_OR_ZLIB) -> bytes:
-    """Decode every concatenated member, skipping NUL padding between them.
+    """Decode every concatenated gzip, zlib, bzip2, or xz member, skipping NUL padding.
 
     Raises on truncation, corrupt input, or more than LIMIT bytes of output.
     """
@@ -25,6 +27,8 @@ def decompress(data: bytes, new=GZIP_OR_ZLIB) -> bytes:
     while True:
         if d.eof:
             pos -= len(d.unused_data)
+            if new in SINGLE_STREAM:
+                return bytes(out)
             while pos < len(view) and not view[pos]:
                 pos += 1
             if pos == len(view):
