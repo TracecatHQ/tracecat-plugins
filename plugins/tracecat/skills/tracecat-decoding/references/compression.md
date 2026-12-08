@@ -10,24 +10,33 @@ import bz2, lzma, zlib
 from functools import partial
 
 LIMIT = 64 << 20                       # 64 MiB of output
-GZIP_OR_ZLIB = partial(zlib.decompressobj, 47)   # 1f 8b or 78 9c
-RAW_DEFLATE = partial(zlib.decompressobj, -15)   # no header
-BZIP2 = bz2.BZ2Decompressor                      # BZh
-XZ = lzma.LZMADecompressor                       # xz or .lzma
+CHUNK = 64 << 10
+GZIP_OR_ZLIB = partial(zlib.decompressobj, 47)
+RAW_DEFLATE = partial(zlib.decompressobj, -15)
+BZIP2 = bz2.BZ2Decompressor
+XZ = lzma.LZMADecompressor             # also .lzma
 
 def decompress(data: bytes, new=GZIP_OR_ZLIB) -> bytes:
-    """Decode every concatenated member; fail on truncation or more than LIMIT bytes."""
-    out = bytearray()
+    """Decode every concatenated member, skipping NUL padding between them.
+
+    Raises on truncation, corrupt input, or more than LIMIT bytes of output.
+    """
+    view, pos, out, d = memoryview(data), 0, bytearray(), new()
     while True:
-        d = new()
-        out += d.decompress(data, LIMIT + 1 - len(out))
+        if d.eof:
+            pos -= len(d.unused_data)
+            while pos < len(view) and not view[pos]:
+                pos += 1
+            if pos == len(view):
+                return bytes(out)
+            d = new()
+        elif pos == len(view):
+            raise ValueError("truncated or corrupt stream")
+        chunk = view[pos : pos + CHUNK]
+        pos += len(chunk)
+        out += d.decompress(chunk, LIMIT + 1 - len(out))
         if len(out) > LIMIT:
             raise ValueError("output exceeds LIMIT")
-        if not d.eof:
-            raise ValueError("truncated or corrupt stream")
-        data = d.unused_data
-        if not data.strip(b"\0"):     # ignore trailing zero padding
-            return bytes(out)
 ```
 
 On the command line, `gzip -dc` and `zcat` handle gzip, and `7z x -so` handles bzip2, xz, and
