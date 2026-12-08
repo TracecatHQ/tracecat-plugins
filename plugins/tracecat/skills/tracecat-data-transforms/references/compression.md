@@ -49,21 +49,24 @@ for i in range(len(data) - 1):
 
 ## Archives
 
-List before you extract and extract into a new directory. `$tracecat-static-analysis` covers
-zip-bomb and path-traversal checks.
+List before you extract, and extract each archive into its own fresh directory.
+`$tracecat-static-analysis` covers zip-bomb and path-traversal checks.
 
 ```bash
 7z l archive.zip
-7z x -o/tmp/out -y archive.zip
-7z x -pinfected -o/tmp/out -y sample.zip   # password-protected sample
-tar -tzf archive.tgz; tar -xzf archive.tgz -C /tmp/out
+out="$(mktemp -d /tmp/extract.XXXXXX)"
+7z x -o"$out" -y archive.zip
+# Or, for a password-protected sample or a tarball, into its own "$out":
+7z x -pinfected -o"$out" -y sample.zip
+tar -tzf archive.tgz; tar -xzf archive.tgz -C "$out"
 ```
 
 ```python
-import tarfile, zipfile
+import tarfile, tempfile, zipfile
+out = tempfile.mkdtemp(prefix="extract.", dir="/tmp")
 zipfile.ZipFile("a.zip").namelist()
-zipfile.ZipFile("a.zip").extractall("/tmp/out", pwd=b"infected")   # ZipCrypto only; use 7z for AES zips
-tarfile.open("a.tgz").extractall("/tmp/out", filter="data")
+zipfile.ZipFile("a.zip").extractall(out, pwd=b"infected")   # ZipCrypto only; use 7z for AES zips
+tarfile.open("a.tgz").extractall(out, filter="data")
 ```
 
 To create an archive, use `tar -czf`, `7z a`, or `7z a -p"$PASSWORD" -mhe=on` for an encrypted

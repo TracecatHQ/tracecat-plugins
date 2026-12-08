@@ -10,7 +10,7 @@ R=/usr/local/share/yara-forge/yara-rules-core.yarc
 yr scan -C "$R" sample.bin                        # matching rule names
 yr scan -C -m -g "$R" sample.bin                  # with metadata and tags
 yr scan -C -o ndjson "$R" sample.bin              # one JSON object per file
-yr scan -C -o ndjson -z 52428800 -a 60 -r "$R" /tmp/extract   # recursive, skip >50 MB, 60 s timeout
+yr scan -C -o ndjson -z 52428800 -a 60 -r "$R" "$out"   # recursive, skip >50 MB, 60 s timeout
 ```
 
 - `-C` loads the precompiled rules, which skips about a second of compilation per run.
@@ -38,7 +38,7 @@ rule case_dropper_marker
 }
 YAR
 yr scan --print-strings /tmp/case.yar sample.bin
-yr scan -w -r case:/tmp/case.yar forge:/usr/local/share/yara-forge/yara-rules-core.yar /tmp/extract
+yr scan -w -r case:/tmp/case.yar forge:/usr/local/share/yara-forge/yara-rules-core.yar "$out"
 yr fmt -c /tmp/case.yar                 # exit 1 if the rule needs formatting; drop -c to rewrite it
 ```
 

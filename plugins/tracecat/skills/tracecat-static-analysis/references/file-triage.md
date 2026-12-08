@@ -34,13 +34,15 @@ base64 blobs (`[A-Za-z0-9+/]{40,}={0,2}`).
 ## Archives
 
 Always list and check sizes before extracting, so a zip bomb or path traversal does not hurt the
-sandbox. Then extract into a new directory.
+sandbox. Then extract into a fresh directory per archive, so a later scan cannot attribute an
+earlier archive's files to this one.
 
 ```bash
 7z l -slt sample.zip | rg '^(Path|Size|Encrypted) ='   # names, sizes, encryption
 7z t sample.zip                                       # test integrity
-mkdir -p /tmp/extract && 7z x -o/tmp/extract -y sample.zip
-7z x -pinfected -o/tmp/extract -y sample.zip          # malware-sharing convention
+out="$(mktemp -d /tmp/extract.XXXXXX)"
+7z x -o"$out" -y sample.zip                           # or, for a password-protected sample,
+7z x -pinfected -o"$out" -y sample.zip                # "infected" by malware-sharing convention
 ```
 
 - Refuse to extract when the listed total size is far beyond what the task needs.
@@ -52,7 +54,7 @@ mkdir -p /tmp/extract && 7z x -o/tmp/extract -y sample.zip
 ## Fuzzy hashing
 
 ```bash
-ssdeep -r /tmp/extract > known.ssdeep        # hash a tree
+ssdeep -r "$out" > known.ssdeep             # hash a tree
 ssdeep -m known.ssdeep -r /tmp/other         # match files against known hashes
 ssdeep -d a.bin b.bin                        # compare two files; score 0-100
 ```
