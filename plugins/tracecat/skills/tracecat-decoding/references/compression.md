@@ -21,13 +21,15 @@ SINGLE_STREAM = (RAW_DEFLATE, LZMA_ALONE)   # no members or padding to skip
 def decompress(data: bytes, new=GZIP_OR_ZLIB) -> bytes:
     """Decode every concatenated gzip, zlib, bzip2, or xz member, skipping NUL padding.
 
-    Raises on truncation, corrupt input, or more than LIMIT bytes of output.
+    Raises on truncation, corrupt or trailing input, or more than LIMIT bytes of output.
     """
     view, pos, out, d = memoryview(data), 0, bytearray(), new()
     while True:
         if d.eof:
             pos -= len(d.unused_data)
             if new in SINGLE_STREAM:
+                if pos < len(view):
+                    raise ValueError(f"{len(view) - pos} trailing bytes at offset {pos}")
                 return bytes(out)
             while pos < len(view) and not view[pos]:
                 pos += 1
