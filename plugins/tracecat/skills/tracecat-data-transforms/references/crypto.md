@@ -83,8 +83,13 @@ openssl enc -d -aes-256-cbc -K "$KEY_HEX" -iv "$IV_HEX" -in enc.bin -out dec.bin
 openssl enc -d -aes-128-ecb -K "$KEY_HEX" -in enc.bin -out dec.bin
 # AES-256-CTR
 openssl enc -d -aes-256-ctr -K "$KEY_HEX" -iv "$IV_HEX" -in enc.bin -out dec.bin
-# Password-based output that starts with "Salted__"
-openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:PASSWORD -in enc.bin -out dec.bin
+# Password-based output that starts with "Salted__". The header does not record how the key
+# was derived, so try these in order: -pbkdf2 with its default 10,000 iterations, -pbkdf2 with
+# the sender's -iter if known, then the legacy derivation (sha256 since OpenSSL 1.1.0, md5 before).
+openssl enc -d -aes-256-cbc -pbkdf2 -pass env:PASSWORD -in enc.bin -out dec.bin
+openssl enc -d -aes-256-cbc -pbkdf2 -iter "$ITER" -pass env:PASSWORD -in enc.bin -out dec.bin
+openssl enc -d -aes-256-cbc -md sha256 -pass env:PASSWORD -in enc.bin -out dec.bin
+openssl enc -d -aes-256-cbc -md md5 -pass env:PASSWORD -in enc.bin -out dec.bin
 # RC4 with a 16-byte key needs the legacy provider; use the Python rc4 above for other lengths
 openssl enc -d -rc4 -K "$KEY_HEX" -provider legacy -provider default -in enc.bin -out dec.bin
 ```
