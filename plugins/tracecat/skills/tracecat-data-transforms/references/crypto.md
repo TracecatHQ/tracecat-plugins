@@ -40,6 +40,26 @@ If you know part of the plaintext, such as `MZ` or `http`, XOR it against the ci
 offset to recover the key bytes directly. ROT13 and Caesar shifts are `codecs.decode(s, "rot13")`
 or a `str.maketrans` table.
 
+RC4 keys in malware configs are often 5 to 32 bytes, so decrypt them in Python rather than with
+`openssl enc -rc4`, which only takes 16-byte keys:
+
+```python
+def rc4(key: bytes, data: bytes) -> bytes:
+    s = list(range(256))
+    j = 0
+    for i in range(256):
+        j = (j + s[i] + key[i % len(key)]) % 256
+        s[i], s[j] = s[j], s[i]
+    out = bytearray()
+    i = j = 0
+    for b in data:
+        i = (i + 1) % 256
+        j = (j + s[i]) % 256
+        s[i], s[j] = s[j], s[i]
+        out.append(b ^ s[(s[i] + s[j]) % 256])
+    return bytes(out)
+```
+
 ## Entropy
 
 ```python
@@ -65,10 +85,13 @@ openssl enc -d -aes-128-ecb -K "$KEY_HEX" -in enc.bin -out dec.bin
 openssl enc -d -aes-256-ctr -K "$KEY_HEX" -iv "$IV_HEX" -in enc.bin -out dec.bin
 # Password-based output that starts with "Salted__"
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:PASSWORD -in enc.bin -out dec.bin
-# RC4 needs the legacy provider
+# RC4 with a 16-byte key needs the legacy provider; use the Python rc4 above for other lengths
 openssl enc -d -rc4 -K "$KEY_HEX" -provider legacy -provider default -in enc.bin -out dec.bin
 ```
 
+- `-K` must be the cipher's full key length in hex: 64 characters for AES-256, 32 for AES-128
+  and `-rc4`. A shorter key is zero-padded with only a "hex string is too short" warning, and
+  the output is garbage.
 - A "bad decrypt" error usually means the wrong key, IV, mode, or padding. Try `-nopad` to see
   the raw output.
 - `openssl enc` does not support AES-GCM. If you need it, say so rather than improvising.
