@@ -40,11 +40,14 @@ earlier archive's files to this one.
 ```bash
 7z l -slt sample.zip | rg '^(Path|Size|Encrypted) ='   # names, sizes, encryption
 7z t sample.zip                                       # test integrity
-out="$(mktemp -d /tmp/extract.XXXXXX)"
+out="$(mktemp -d /tmp/extract.XXXXXX)"; echo "$out"
 7z x -o"$out" -y sample.zip                           # or, for a password-protected sample,
 7z x -pinfected -o"$out" -y sample.zip                # "infected" by malware-sharing convention
 ```
 
+- Shell variables do not survive between separate commands. Reuse the printed path, and set
+  `out=` to it again before the scans below and in the [yara](yara.md) and
+  [secrets](secrets.md) references.
 - Refuse to extract when the listed total size is far beyond what the task needs.
 - Reject entries whose paths start with `/` or contain `..`.
 - On sandboxes where `7z` is missing but `7zz` exists, the commands are identical.

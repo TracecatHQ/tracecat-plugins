@@ -7,30 +7,36 @@ A small sample can expand to gigabytes, so cap the output. Do not use the one-sh
 
 ```python
 import bz2, lzma, zlib
+from functools import partial
 
 LIMIT = 64 << 20                       # 64 MiB of output
+GZIP_OR_ZLIB = partial(zlib.decompressobj, 47)   # 1f 8b or 78 9c
+RAW_DEFLATE = partial(zlib.decompressobj, -15)   # no header
+BZIP2 = bz2.BZ2Decompressor                      # BZh
+XZ = lzma.LZMADecompressor                       # xz or .lzma
 
-def inflate(data: bytes, wbits: int = 47) -> bytes:
-    """47: zlib (78 9c) or gzip (1f 8b); -15: raw deflate with no header."""
-    d = zlib.decompressobj(wbits)
-    out = d.decompress(data, LIMIT)
-    if d.unconsumed_tail:
-        raise ValueError("output exceeds LIMIT")
-    return out
-
-def unpack(data: bytes, d) -> bytes:
-    """d is bz2.BZ2Decompressor() for BZh, or lzma.LZMADecompressor() for xz and .lzma."""
-    out = d.decompress(data, max_length=LIMIT)
-    if not d.eof and len(out) >= LIMIT:
-        raise ValueError("output exceeds LIMIT")
-    return out
+def decompress(data: bytes, new=GZIP_OR_ZLIB) -> bytes:
+    """Decode every concatenated member; fail on truncation or more than LIMIT bytes."""
+    out = bytearray()
+    while True:
+        d = new()
+        out += d.decompress(data, LIMIT + 1 - len(out))
+        if len(out) > LIMIT:
+            raise ValueError("output exceeds LIMIT")
+        if not d.eof:
+            raise ValueError("truncated or corrupt stream")
+        data = d.unused_data
+        if not data.strip(b"\0"):     # ignore trailing zero padding
+            return bytes(out)
 ```
 
 On the command line, `gzip -dc` and `zcat` handle gzip, and `7z x -so` handles bzip2, xz, and
-zstd, which have no standalone commands in the sandbox. Cap their output with `head -c`:
+zstd, which have no standalone commands in the sandbox. Cap their output with `head -c`, and
+use `pipefail` so a failed or truncated decode is not reported as success:
 
 ```bash
-7z x -so payload.zst | head -c 67108864 > payload.bin
+set -o pipefail
+7z x -so payload.zst | head -c 67108864 > payload.bin   # nonzero if 7z failed or was cut off
 ```
 
 Find embedded streams in a larger blob by searching for magic bytes, then decompress from each

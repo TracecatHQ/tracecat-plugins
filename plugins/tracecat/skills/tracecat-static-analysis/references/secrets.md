@@ -6,6 +6,7 @@ private keys, and other credentials. It runs offline unless you opt into validat
 ## Scan
 
 ```bash
+out=/tmp/extract.XXXXXX                                             # the extraction directory
 betterleaks dir --no-banner --redact -f json -r - "$out"            # files or directories
 betterleaks git --no-banner --redact -f json -r - /path/to/repo      # full git history
 some-command | betterleaks stdin --no-banner --redact -f json -r -   # piped text, such as logs

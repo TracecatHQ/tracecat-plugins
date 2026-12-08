@@ -7,6 +7,7 @@ stricter syntax checks.
 
 ```bash
 R=/usr/local/share/yara-forge/yara-rules-core.yarc
+out=/tmp/extract.XXXXXX                           # the directory mktemp printed at extraction
 yr scan -C "$R" sample.bin                        # matching rule names
 yr scan -C -m -g "$R" sample.bin                  # with metadata and tags
 yr scan -C -o ndjson "$R" sample.bin              # one JSON object per file
