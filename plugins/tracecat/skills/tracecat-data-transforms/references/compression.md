@@ -2,22 +2,35 @@
 
 ## Streams
 
-```python
-import bz2, gzip, lzma, zlib
+A small sample can expand to gigabytes, so cap the output. Do not use the one-shot
+`gzip.decompress`, `zlib.decompress`, `bz2.decompress`, or `lzma.decompress` on untrusted data.
 
-gzip.decompress(data)                  # 1f 8b
-zlib.decompress(data)                  # 78 9c, zlib header
-zlib.decompress(data, -15)             # raw deflate, no header
-zlib.decompress(data, 47)              # auto-detect zlib or gzip
-bz2.decompress(data)                   # BZh
-lzma.decompress(data)                  # xz or .lzma
+```python
+import bz2, lzma, zlib
+
+LIMIT = 64 << 20                       # 64 MiB of output
+
+def inflate(data: bytes, wbits: int = 47) -> bytes:
+    """47: zlib (78 9c) or gzip (1f 8b); -15: raw deflate with no header."""
+    d = zlib.decompressobj(wbits)
+    out = d.decompress(data, LIMIT)
+    if d.unconsumed_tail:
+        raise ValueError("output exceeds LIMIT")
+    return out
+
+def unpack(data: bytes, d) -> bytes:
+    """d is bz2.BZ2Decompressor() for BZh, or lzma.LZMADecompressor() for xz and .lzma."""
+    out = d.decompress(data, max_length=LIMIT)
+    if not d.eof and len(out) >= LIMIT:
+        raise ValueError("output exceeds LIMIT")
+    return out
 ```
 
 On the command line, `gzip -dc` and `zcat` handle gzip, and `7z x -so` handles bzip2, xz, and
-zstd, which have no standalone commands in the sandbox:
+zstd, which have no standalone commands in the sandbox. Cap their output with `head -c`:
 
 ```bash
-7z x -so payload.zst > payload.bin
+7z x -so payload.zst | head -c 67108864 > payload.bin
 ```
 
 Find embedded streams in a larger blob by searching for magic bytes, then decompress from each
@@ -28,7 +41,7 @@ import zlib
 for i in range(len(data) - 1):
     if data[i] == 0x78 and data[i + 1] in (0x01, 0x5E, 0x9C, 0xDA):
         try:
-            out = zlib.decompressobj().decompress(data[i:])
+            out = zlib.decompressobj().decompress(data[i:], LIMIT)
         except zlib.error:
             continue
         print(hex(i), len(out), out[:60])
