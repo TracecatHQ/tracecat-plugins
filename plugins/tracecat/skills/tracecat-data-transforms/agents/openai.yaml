@@ -1,4 +1,0 @@
-interface:
-  display_name: "Tracecat Data Transforms"
-  short_description: "Decode, decrypt, decompress, and analyze data offline."
-  default_prompt: "Use $tracecat-data-transforms to decode and analyze this data in the sandbox."

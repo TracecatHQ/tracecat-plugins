@@ -1,15 +1,15 @@
 ---
 name: tracecat-static-analysis
-description: Use when a Tracecat agent or run-python sandbox needs to triage files, samples, logs, archives, or repositories offline, including the available sandbox CLI tools, YARA scans with yara-x and the bundled YARA Forge ruleset, secret scanning with betterleaks, file identification, fuzzy hashing, password-protected sample archives, and fast search with ripgrep.
+description: Use when a Tracecat agent or run-python sandbox needs to triage files, samples, logs, archives, or repositories offline, including the available sandbox CLI tools, YARA scans with yara-x and the bundled YARA Forge ruleset, secret scanning with betterleaks, file identification, fuzzy hashing, password-protected sample archives, and fast search with ripgrep, and querying CSV, JSON, YAML, logs, and Parquet with duckdb, yq, jq, and Python.
 ---
 
 # Tracecat Static Analysis
 
 Analyze data where it sits, inside the sandbox, without executing it or sending it anywhere.
-Encoding, decryption, decompression, and table-style analysis live in
-`$tracecat-data-transforms`. On-demand references: [tools](references/tools.md),
-[file-triage](references/file-triage.md), [yara](references/yara.md),
-[secrets](references/secrets.md).
+Decoding, decryption, and decompression of payloads live in `$tracecat-decoding`. On-demand
+references: [tools](references/tools.md), [file-triage](references/file-triage.md),
+[yara](references/yara.md), [secrets](references/secrets.md),
+[data-analysis](references/data-analysis.md) for logs and tables.
 
 ## Safety rules
 
@@ -36,7 +36,8 @@ Encoding, decryption, decompression, and table-style analysis live in
    signatures ([yara](references/yara.md)) and `betterleaks` for credentials
    ([secrets](references/secrets.md)).
 4. Use `rg` to pivot on indicators across the extracted tree, and decode embedded blobs with
-   `$tracecat-data-transforms`.
+   `$tracecat-decoding`. Query logs and tables with
+   [data-analysis](references/data-analysis.md).
 5. Report findings with evidence: file path, SHA-256, matching rule or pattern, offset or line,
    and confidence. State what was not checked.
 

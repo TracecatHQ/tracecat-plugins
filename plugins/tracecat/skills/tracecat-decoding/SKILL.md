@@ -1,15 +1,14 @@
 ---
-name: tracecat-data-transforms
-description: Use when a Tracecat agent or run-python sandbox needs CyberChef-style data transforms offline, including base64, hex, URL, and UTF-16 encoding, XOR and other obfuscation, hashing and HMACs, AES and other decryption with openssl, gzip, zlib, bzip2, xz, and zstd compression, and data analysis of CSV, JSON, YAML, logs, and Parquet with duckdb, yq, jq, and Python.
+name: tracecat-decoding
+description: Use when a Tracecat agent or run-python sandbox needs CyberChef-style decoding of a payload offline, including base64, hex, URL, and UTF-16 encoding, JWTs and PowerShell -enc commands, XOR and other obfuscation, hashing and HMACs, AES and RC4 decryption with openssl or Python, and gzip, zlib, bzip2, xz, and zstd decompression.
 ---
 
-# Tracecat Data Transforms
+# Tracecat Decoding
 
 The sandbox has no CyberChef. Its recipes are one-liners in the Python standard library and the
 bundled CLIs, which run offline. For file triage, YARA, and secret scanning, use
 `$tracecat-static-analysis`. On-demand references: [encoding](references/encoding.md),
-[crypto](references/crypto.md), [compression](references/compression.md),
-[data-analysis](references/data-analysis.md).
+[crypto](references/crypto.md), [compression](references/compression.md).
 
 ## Rules
 
