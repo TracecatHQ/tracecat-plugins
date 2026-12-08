@@ -23,7 +23,8 @@ base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 base64.b32decode(s); base64.b85decode(s); base64.a85decode(s)
 bytes.fromhex(s.replace(" ", "").replace("\\x", ""))
 binascii.hexlify(b, " ")                        # spaced hex
-urllib.parse.unquote_plus(s)                   # URL decoding, "+" as space
+urllib.parse.unquote_to_bytes(s)               # URL decoding to bytes; keeps "+" and binary
+urllib.parse.unquote_plus(s)                   # form data only: "+" as space, UTF-8 text
 codecs.decode(s, "rot13")
 codecs.decode(s, "unicode_escape")             # \u0041 and \x41 escapes
 data.decode("utf-16-le")                       # PowerShell -EncodedCommand
