@@ -130,7 +130,7 @@ counts, and bounded error samples — not full intermediate datasets.
 - Keep the API calls in those actions and do joins, dedupe, or per-item shaping of their
   results in `core.transform.*` or `core.script.run_python` afterwards. Do not rewrite an
   available action as `requests`/`httpx` calls in a script.
-- Check `get_workflow_authoring_context` before using `core.http_paginate`; its pagination
+- Check `get_action` before using `core.http_paginate`; its pagination
   controls are lambda-string fields (`stop_condition`, `next_request`), not nested request
   objects.
 - Keep paginated results bounded before storing or returning them.

@@ -1,7 +1,7 @@
 # Agent presets
 
-Before creating or updating presets, call `get_agent_preset_authoring_context` and
-`list_integrations`. Check workspace model credentials, attachable MCP integrations, output
+Before creating or updating presets, call `list_agent_models`,
+`list_mcp_integrations`, and `list_oauth_providers`. Check workspace model credentials, attachable MCP integrations, output
 type options, variables, and available tools.
 
 Give a preset the tools its job actually calls for, and trust it with them. Encode routing,
@@ -98,7 +98,7 @@ Passing an empty list *does* clear a list field on `update_agent_preset`: `skill
 all skills, and `actions: []` on that MCP call clears the preset's action allowlist. This is the
 preset field, not the workflow-YAML argument of the same name — an `actions: []` on an
 `ai.preset_agent` node is a no-op. Re-read the preset with
-`get_agent_preset_authoring_context` after any partial update rather than assuming what
+`get_agent_preset` after any partial update rather than assuming what
 landed.
 
 Fields that change what the agent can execute — instructions, actions, MCP integrations,
