@@ -1,8 +1,10 @@
 # Agent presets
 
-Before creating or updating presets, call `list_agent_models`,
-`list_mcp_integrations`, and `list_oauth_providers`. Check workspace model credentials, attachable MCP integrations, output
-type options, variables, and available tools.
+Before creating or updating presets, call `list_agent_models` for the models enabled in the
+workspace, `list_mcp_integrations` for attachable MCP integrations, `list_variables` for
+variable keys, `list_skills` for attachable skills, and `list_actions` for available tools.
+Use only a `model_provider` and `model_name` pair that `list_agent_models` returns. The
+`create_agent_preset` tool description lists the supported `output_type` values.
 
 Give a preset the tools its job actually calls for, and trust it with them. Encode routing,
 table names, output style, and production action rules directly in the preset instructions;

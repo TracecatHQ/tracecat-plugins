@@ -29,4 +29,4 @@ Load the smallest tool family that satisfies the request.
 
 ## Pagination
 
-List/search tools return `items`, `next_cursor`, `prev_cursor`, `has_more`, and `has_previous`. Continue with `next_cursor` when a suitable match was not found on the current page. Do not interpret absence from page one as absence from the workspace. `list_actions(search=...)` matches a literal substring, so search a short product or action-name fragment rather than a multi-word request; use `namespace` when the integration slug is known.
+Paginated list/search tools return `items`, `next_cursor`, `prev_cursor`, `has_more`, and `has_previous`; `list_agent_models`, `list_mcp_integrations`, and `list_oauth_providers` take no cursor and return every match in one response. Continue with `next_cursor` when a suitable match was not found on the current page. Do not interpret absence from page one as absence from the workspace. `list_actions(search=...)` matches a literal substring, so search a short product or action-name fragment rather than a multi-word request; use `namespace` when the integration slug is known.
