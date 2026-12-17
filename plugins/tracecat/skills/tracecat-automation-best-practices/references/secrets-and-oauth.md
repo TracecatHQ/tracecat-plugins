@@ -38,7 +38,7 @@ headers:
   Authorization: "Bearer ${{ SECRETS.google_drive_oauth.GOOGLE_DRIVE_USER_TOKEN }}"
 ```
 
-**Reference the grant that is actually connected**, which `list_integrations` reports per
+**Reference the grant that is actually connected**, which `list_oauth_providers` reports per
 provider. A two-key fallback is only valid when the provider has *both* grants connected:
 
 ```yaml
@@ -72,7 +72,7 @@ The expression needs the provider's **exact ID**, never its display name.
 - The `custom_mcp_` namespace is **reserved** for the MCP OAuth discovery pipeline. A custom
   provider whose slug would land there is renamed to `custom_oauth_<name>` instead.
 
-**Call `list_integrations` to read the exact provider ID before writing the expression.** Never
+**Call `list_oauth_providers` to read the exact provider ID before writing the expression.** Never
 guess one from a display name, and never assume a vendor's marketing name matches its slug.
 
 ## Rules

@@ -20,7 +20,8 @@ For an external Tracecat MCP connection, start from live context rather than gue
 
 1. Discover the workspace with `list_workspaces`.
 2. Read `tracecat://platform/dsl-reference` when DSL syntax or examples are needed.
-3. Use `get_workflow_authoring_context` for action schemas, variables, and secrets.
+3. Use `list_actions` and `get_action` for action schemas, `list_variables` and
+   `list_secrets_metadata` for variables and secrets, and `list_agent_models` for enabled models.
 4. For existing workflows, use `get_workflow`, then targeted `edit_workflow` patches — see
    [workflow-editing](references/workflow-editing.md). Before adding or editing any `run_if`,
    `depends_on`, or `join_strategy`, call `get_workflow_graph` where the host exposes it and
@@ -71,11 +72,11 @@ strategies, error edges, and why scatter is not branching.
 Pick the most specific action that does the job:
 
 1. **Integration actions** (`tools.<integration_slug>.*`) for the product being called. Search
-   `list_actions` with a short product or action-name substring (for example `query="okta"`),
+   `list_actions` with a short product or action-name substring (for example `search="okta"`),
    or browse a known `tools.<integration_slug>` namespace, before writing an API call. Search
    matches literal substrings, not separate keywords. Follow `next_cursor` while `has_more` is
    true when the first page lacks a suitable action. Inspect candidates with
-   `get_action_context` and compare their required credentials and arguments.
+   `get_action` and compare their required credentials and arguments.
 2. **Core actions**: `core.http_request` / `core.http_paginate` for products or endpoints with
    no integration action, `core.transform.*` for shaping, and `core.table.*` / `core.cases.*`
    for platform data.
@@ -203,7 +204,7 @@ helper to compensate for a presumed limitation — see
 - Workflow action names are not MCP tool names. Use MCP tools such as `create_workflow` to
   manage workflows, and action names such as `core.http_request` only inside workflow YAML.
 - Inventing `tools.*` action names. Discover actions with `list_actions`, then inspect exact
-  schemas with `get_action_context`.
+  schemas with `get_action`.
 - Calling a product's API from `core.script.run_python` (`requests`, `httpx`) or a bare
   `core.http_request` when a suitable `tools.*` action exists. Search and page through
   `list_actions` for the product first.

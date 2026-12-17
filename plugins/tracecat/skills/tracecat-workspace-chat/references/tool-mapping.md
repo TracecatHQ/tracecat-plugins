@@ -11,7 +11,7 @@ complete argument shapes.
   registry action.
 - `tracecat://platform/dsl-reference`: unavailable. Search `references/docs/` locally, using
   `references/docs/docs.json` as the navigation index.
-- `list_actions`, `get_action_context`, and `get_workflow_authoring_context`: use
+- `list_actions` and `get_action`: use
   `core.workflow.get_authoring_context`. Pass either `action_names=[...]` or `query=...`; do not
   wrap `action_names` in an `actions` object. Its query is a literal substring and returns at
   most 20 action contexts without a cursor. Refine broad product searches with a narrower
@@ -81,8 +81,8 @@ through workflow JSON Patch.
   normally live there or on an attached skill's `metadata.tools`; the `actions` argument on an
   `ai.preset_agent` workflow node replaces the preset's and its skills' registry tools for that
   one run instead of adding to them.
-- `get_agent_preset_authoring_context` has no full equivalent. Use
+- `list_agent_models` has no direct equivalent. Use
   `core.workflow.get_authoring_context` for enabled models, action schemas, variables, and secret
   hints.
-- `list_integrations` has no default Workspace Chat equivalent. Do not claim to enumerate
+- `list_mcp_integrations` and `list_oauth_providers` have no default Workspace Chat equivalent. Do not claim to enumerate
   attachable MCP integrations.
