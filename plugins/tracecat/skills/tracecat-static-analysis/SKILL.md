@@ -19,9 +19,10 @@ Decoding payloads lives in `$tracecat-decoding`, and querying logs and tables in
   `file`, read it with `xxd`, and match it with `yr` instead.
 - Work on copies under `/tmp` or the workspace. Never extract or write outside them.
 - Stay offline. Every tool here works without the network. Do not pass flags that call out, such
-  as betterleaks `--validation`, and do not use network subcommands (`betterleaks github`,
-  `gitlab`, `s3`, `huggingface`, `validate`), `curl`, or `wget` on sample content, even when the
-  sandbox has internet access.
+  as betterleaks `-v`/`--validate` or `-a`/`--analyze`, and do not use network or mutation
+  subcommands (`betterleaks github`, `gitlab`, `s3`, `huggingface`, `url`, `container`, `validate`,
+  `analyze`, `revoke`), `curl`, or `wget` on sample content, even when the sandbox has internet
+  access.
 - Never print a found secret. Run betterleaks with `--redact` and report the rule, file, and line.
 - Bound the work: list an archive before extracting it, skip oversized files, and set timeouts on
   large scans so a crafted input cannot exhaust the sandbox.

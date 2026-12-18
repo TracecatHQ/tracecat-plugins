@@ -13,7 +13,7 @@ command, and fall back as noted.
 | --- | --- | --- |
 | `rg` | ripgrep 16.0.0 | Fast recursive search, including hidden and binary-aware search |
 | `yr` | YARA-X 1.25.0 | YARA rule scans, rule compilation, module dumps (`yr dump`) |
-| `betterleaks` | 1.10.1 | Secret and credential detection in files, directories, git history, stdin |
+| `betterleaks` | 2.0.3 | Secret and credential detection and redaction in files, directories, git history, stdin |
 | `file` | Debian `file` | File type and MIME identification by magic bytes |
 | `xxd` | Debian `xxd` | Hex dumps and reversing hex back to bytes |
 | `ssdeep` | Debian `ssdeep` | Context-triggered piecewise (fuzzy) hashes and similarity matching |
