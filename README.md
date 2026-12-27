@@ -2,12 +2,10 @@
 
 Tracecat's public-facing agent package for working with the Tracecat MCP server and platform.
 
-The package at `plugins/tracecat/` follows the Agent Plugins v1 layout and also carries native manifests for Codex and Claude Code. It contains one Tracecat plugin whose skills disclose domain guidance progressively:
+The package at `plugins/tracecat/` carries native manifests for Codex and Claude Code (shared `.mcp.json` for MCP clients). Root Agent Plugins v1 manifests (`plugin.json` / `mcp.json`) are intentionally omitted because Codex prioritizes them over `.codex-plugin/plugin.json` and enforces a 64 KB total MCP tool-spec cap that hides most Tracecat MCP tools. It contains one Tracecat plugin whose skills disclose domain guidance progressively:
 
 ```text
 plugins/tracecat/
-├── plugin.json                             # Agent Plugins v1
-├── mcp.json                                # portable Tracecat MCP connection
 ├── .codex-plugin/plugin.json               # Codex metadata
 ├── .claude-plugin/plugin.json              # Claude Code metadata
 ├── .mcp.json                               # native Codex and Claude MCP config
@@ -68,11 +66,9 @@ Run these commands inside Claude Code:
 /plugin install tracecat@tracecat
 ```
 
-### Agent Plugins v1 clients
+### Other MCP clients
 
-Install or load the `plugins/tracecat/` directory from this repository using the client's Git or local-directory flow. Agent Plugins v1 standardizes the package format, not a universal installation command.
-
-The bundled MCP configuration targets Tracecat Cloud at `https://platform.tracecat.com/mcp`. Self-hosted users should override the URL in their client configuration.
+Point your client's MCP configuration at Tracecat Cloud (`https://platform.tracecat.com/mcp`, HTTP / Streamable HTTP). Self-hosted users should override the URL in their client configuration.
 
 ## Updates
 
@@ -83,7 +79,7 @@ codex plugin marketplace upgrade tracecat
 codex plugin add tracecat@tracecat
 ```
 
-Every released change must bump all three plugin manifests together.
+Every released change must bump both plugin manifests together.
 
 ## Validate
 
@@ -94,4 +90,4 @@ claude plugin validate --strict plugins/tracecat
 claude plugin validate --strict .
 ```
 
-The repository CI validates the Agent Plugins schemas and checks that the universal, Codex, and Claude manifests share the same name and version.
+The repository CI checks that the Codex and Claude manifests share the same name and version, that `.mcp.json` targets the expected endpoint, and that root Agent Plugins v1 manifests are absent.

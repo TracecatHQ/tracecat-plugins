@@ -97,16 +97,24 @@ def _validate_skills() -> None:
 
 
 def validate() -> None:
-    universal = _load_object("plugins/tracecat/plugin.json")
+    # Root Agent Plugins v1 manifests (plugin.json / mcp.json) take precedence
+    # over .codex-plugin/plugin.json in Codex and enforce a 64 KB total MCP
+    # tool-spec budget, hiding ~197 of Tracecat's 222 MCP tools from both
+    # ALL_TOOLS and tool_search. Keep native host manifests only.
+    for forbidden in ("plugins/tracecat/plugin.json", "plugins/tracecat/mcp.json"):
+        if (REPOSITORY_ROOT / forbidden).exists():
+            raise ManifestError(
+                f"{forbidden} must not exist; root Agent Plugins v1 manifests "
+                "trigger Codex's 64 KB MCP tool-spec cap"
+            )
+
     codex = _load_object("plugins/tracecat/.codex-plugin/plugin.json")
     claude = _load_object("plugins/tracecat/.claude-plugin/plugin.json")
-    universal_mcp = _load_object("plugins/tracecat/mcp.json")
     native_mcp = _load_object("plugins/tracecat/.mcp.json")
     codex_marketplace = _load_object(".agents/plugins/marketplace.json")
     claude_marketplace = _load_object(".claude-plugin/marketplace.json")
 
     manifests = {
-        "universal": universal,
         "codex": codex,
         "claude": claude,
     }
@@ -119,18 +127,11 @@ def validate() -> None:
         if _string(manifest, "name", label) != EXPECTED_NAME:
             raise ManifestError(f"{label}.name must be {EXPECTED_NAME!r}")
 
-    universal_server = _server_config(universal_mcp, "universal mcp")
     native_server = _server_config(native_mcp, "native mcp")
-    if universal_server.get("type") != "streamable-http":
-        raise ManifestError("portable Tracecat MCP transport must be streamable-http")
     if native_server.get("type") != "http":
         raise ManifestError("native Tracecat MCP transport must be http")
-    for label, server in {
-        "universal mcp": universal_server,
-        "native mcp": native_server,
-    }.items():
-        if server.get("url") != EXPECTED_ENDPOINT:
-            raise ManifestError(f"{label} URL must be {EXPECTED_ENDPOINT}")
+    if native_server.get("url") != EXPECTED_ENDPOINT:
+        raise ManifestError(f"native mcp URL must be {EXPECTED_ENDPOINT}")
 
     codex_entry = _plugin_entry(codex_marketplace, "Codex marketplace")
     codex_source = _object(codex_entry.get("source"), "Codex marketplace source")
