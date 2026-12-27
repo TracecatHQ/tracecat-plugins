@@ -20,7 +20,7 @@ The same steps create a skill and replace an existing one.
    (
      cd <local-skill-dir> || exit 1
      test -f SKILL.md || { echo "missing root SKILL.md"; exit 1; }
-     find . \( -name .git -o -name .venv -o -name node_modules -o -name __pycache__ \) -prune \
+     find . -type d \( -name .git -o -name .venv -o -name node_modules -o -name __pycache__ \) -prune \
        -o -type l -exec echo "symlink: {}" \; \
        -o -type f ! -name .DS_Store ! -name '*.py[co]' \
        -exec sh -c 'printf "%s\t%s\t%s\n" "${1#./}" "$(sha256sum "$1" | cut -d" " -f1)" "$(wc -c < "$1" | tr -d " ")"' _ {} \;
