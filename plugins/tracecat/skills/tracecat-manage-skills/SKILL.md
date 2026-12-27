@@ -32,7 +32,7 @@ The same four steps create a skill and replace an existing one. The only differe
    )
    ```
 
-   Stop if the block exited early or the symlink check printed any path. Each remaining line is `path`, `sha256` and `size_bytes`. Build one `files` entry per line from those values, plus a `content_type` from the extension: `text/markdown; charset=utf-8` for `.md`, `text/x-python; charset=utf-8` for `.py`, `text/x-shellscript; charset=utf-8` for `.sh`, `application/yaml` for `.yaml` and `.yml`, `application/json` for `.json`, and `text/plain; charset=utf-8` otherwise.
+   Stop if the block exited early or the symlink check printed any path. Each remaining line is `path`, `sha256` and `size_bytes`. Build one `files` entry per line from those values, plus a `content_type` from the extension: `text/markdown; charset=utf-8` for `.md`, `text/x-python; charset=utf-8` for `.py`, `text/x-shellscript; charset=utf-8` for `.sh` and `.bash`, `text/csv; charset=utf-8` for `.csv`, `application/yaml` for `.yaml` and `.yml`, `application/json` for `.json`, `application/toml` for `.toml`, and `text/plain; charset=utf-8` otherwise.
 
 3. Call `prepare_skill_upload` with `workspace_id` and that `files` array, plus either:
    - `name` (and optional `description`) and **no** `skill_id`, to create a skill; or
