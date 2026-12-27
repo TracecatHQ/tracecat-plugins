@@ -39,7 +39,7 @@ The same steps create a skill and replace an existing one.
 
 4. `PUT` each file's bytes to its `upload_url` with the returned method and headers. If `expires_at` has passed, re-prepare rather than retrying.
 5. Call `complete_skill_upload` with `workspace_id`, `skill_id`, the `base_revision` from step 3, and `files` as `{"path": ..., "upload_id": ...}` for every file. This replaces the draft and does not publish.
-6. Call `publish_skill` with the `skill_id` so presets can bind it. An unpublished draft cannot be bound.
+6. Call `publish_skill` with the `skill_id` when the skill should be attachable to presets. An unpublished draft cannot be bound.
 
 `base_revision` is a concurrency guard. A `draft_revision_conflict` means someone else edited the draft since step 3 — call `get_skill` to see the current `draft_revision` and what a complete-tree replacement would delete, then re-prepare.
 
