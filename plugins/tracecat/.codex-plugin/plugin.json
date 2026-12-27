@@ -1,6 +1,6 @@
 {
   "name": "tracecat",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Operate Tracecat safely through its MCP server and platform workflows.",
   "author": {
     "name": "Tracecat"
@@ -11,7 +11,7 @@
   "interface": {
     "displayName": "Tracecat",
     "shortDescription": "Use Tracecat through MCP without fragile file handling.",
-    "longDescription": "Connect Codex to Tracecat MCP, navigate platform concepts, and use deterministic helpers for operations such as uploading and updating workspace skills.",
+    "longDescription": "Connect Codex to Tracecat MCP, navigate platform concepts, and upload and update workspace skills safely.",
     "developerName": "Tracecat",
     "category": "Productivity",
     "capabilities": [],

@@ -122,8 +122,8 @@ Returns the immutable version: `id`, `version`, `manifest_sha256`, `file_count`,
 
 ## Security properties
 
-- Tracecat OAuth and PAT credentials stay in the MCP client. The helper never sees them, makes no network calls, and imports only the standard library.
-- The helper refuses symlinked files and symlinked directories, and refuses non-regular files, so nothing outside the selected root is read.
+- Tracecat OAuth and PAT credentials stay in the MCP client. The metadata commands make no network calls; only the `PUT` requests to the returned upload URLs send file bytes.
+- Symlinked files and directories are refused, so nothing outside the selected skill root is uploaded.
 - File contents travel directly between disk and the storage URL, so they do not transit model context, transcripts, or client logs.
 - Each file's SHA-256 and size are declared before the transfer, so the server can reject bytes that do not match what was prepared.
 
@@ -131,4 +131,4 @@ What this path does not protect: file paths, sizes, digests, and content types a
 
 ## Legacy inline payloads
 
-Earlier servers exposed `upload_skill` and `update_skill`, which took the tree as one `files` array of `content_base64` entries. Those tools are gone from current Tracecat. The helper's `manifest` and `verify` subcommands still build and round-trip that array for a deployment that predates the staged flow; do not reach for them otherwise.
+Earlier servers exposed `upload_skill` and `update_skill`, which took the tree as one `files` array of `content_base64` entries. Those tools are gone from current Tracecat.

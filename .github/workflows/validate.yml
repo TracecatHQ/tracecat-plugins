@@ -27,8 +27,5 @@ jobs:
       - name: Lint Python
         run: ruff check .
 
-      - name: Test upload helper
-        run: python -m unittest discover -s tests -v
-
       - name: Check cross-client invariants
         run: python scripts/validate_manifests.py

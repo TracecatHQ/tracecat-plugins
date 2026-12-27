@@ -6,11 +6,11 @@
 
 ## Missing root `SKILL.md`
 
-The server rejects any file set without a top-level `SKILL.md`. Point the helper at the skill directory itself, not its parent. The filename is case-sensitive and a nested `docs/SKILL.md` does not count.
+The server rejects any file set without a top-level `SKILL.md`. Run the step 2 commands from the skill directory itself, not its parent. The filename is case-sensitive and a nested `docs/SKILL.md` does not count.
 
 ## `SKILL.md` is not valid UTF-8
 
-The server decodes the root file to merge `name` and `description` into its frontmatter. A `SKILL.md` that is not UTF-8 text fails before anything is written. The helper checks this locally while walking the directory.
+The server decodes the root file to merge `name` and `description` into its frontmatter. A `SKILL.md` that is not UTF-8 text fails before anything is written. Ensure it is valid UTF-8 before uploading.
 
 ## `draft_revision_conflict`
 
@@ -22,7 +22,7 @@ The prepared URLs are short-lived; each entry carries its own `expires_at`. Once
 
 ## Draft failed validation
 
-The write raises `skill_upload_validation_failed` with a per-path error list. Fix the local files, rerun the helper's `metadata` subcommand, and resend the complete tree. An `invalid_path` entry points at a hand-assembled metadata array — regenerate it with the helper.
+The write raises `skill_upload_validation_failed` with a per-path error list. Fix the local files, rerun the step 2 commands, and resend the complete tree. An `invalid_path` entry points at a hand-assembled metadata array — regenerate it with the step 2 commands.
 
 ## A file uploaded but never landed in the draft
 
@@ -46,4 +46,4 @@ A large preset write can return a response big enough to read as an error in the
 
 ## The tree changed mid-upload
 
-Digests are computed when the helper walks the directory. If files change between that walk and the PUTs, the uploaded bytes no longer match the metadata the server was given. Re-run `metadata`, re-prepare, and re-upload; never edit a digest to make a check pass.
+Digests are computed when the step 2 commands run. If files change before the PUTs, the uploaded bytes no longer match the metadata the server was given. Re-run the step 2 commands, re-prepare, and re-upload; never edit a digest to make a check pass.

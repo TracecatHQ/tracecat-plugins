@@ -9,20 +9,25 @@ Tracecat MCP ships six skill tools: `list_skills`, `get_skill`, `prepare_skill_d
 
 Writes are staged, not inlined. File bytes never travel as tool arguments: `prepare_skill_upload` takes metadata only — path, SHA-256, size, content type — and returns a short-lived `PUT` URL per file; the bytes go to those URLs over plain HTTP; `complete_skill_upload` then attaches the staged blobs and replaces the draft. Do not look for an inline `content_base64` argument, and never read file bytes into context to send them.
 
-The bundled helper removes the parts that are error-prone by hand: the safe directory walk, symlink rejection, root `SKILL.md` enforcement, and SHA-256 digests.
+Build the upload metadata with ordinary shell commands on the local machine. Run them and copy their output; never compute digests or sizes yourself.
 
 ## Upload a skill
 
 The same four steps create a skill and replace an existing one. The only difference is which identity arguments `prepare_skill_upload` takes.
 
 1. Resolve the target workspace with `list_workspaces`, then call `list_skills`. For a new skill, confirm the name is free — omitting `skill_id` always creates a new row, so a second create yields two skills with the same `name` and different slugs. For an existing skill, take its `skill_id`.
-2. Build the metadata array:
+2. Build the metadata from the local skill directory. Run the commands from inside it so paths are relative to the skill root (on macOS use `shasum -a 256` instead of `sha256sum`):
 
    ```bash
-   python3 <this-skill-dir>/scripts/upload_skill_files.py metadata <local-skill-dir>
+   cd <local-skill-dir>
+   test -f SKILL.md || echo "missing root SKILL.md"
+   find . -type l    # must print nothing; symlinks are not allowed
+   find . -type f -not -path './.git/*' -not -path './node_modules/*' \
+     -not -path './.venv/*' -not -path '*/__pycache__/*' -not -name '.DS_Store' -print0 \
+     | xargs -0 -I{} sh -c 'printf "%s\t%s\t%s\n" "${1#./}" "$(sha256sum "$1" | cut -d" " -f1)" "$(wc -c < "$1" | tr -d " ")"' _ {}
    ```
 
-   It prints the `files` array verbatim: one entry per file with `path`, `sha256`, `size_bytes`, and `content_type`. No file contents.
+   Stop if `SKILL.md` is missing or the symlink check printed anything. Each remaining line is `path`, `sha256` and `size_bytes`. Build one `files` entry per line from those values, plus a `content_type` from the extension: `text/markdown; charset=utf-8` for `.md`, `text/x-python; charset=utf-8` for `.py`, `text/x-shellscript; charset=utf-8` for `.sh`, `application/yaml` for `.yaml` and `.yml`, `application/json` for `.json`, and `text/plain; charset=utf-8` otherwise.
 
 3. Call `prepare_skill_upload` with `workspace_id` and that `files` array, plus either:
    - `name` (and optional `description`) and **no** `skill_id`, to create a skill; or
@@ -104,9 +109,9 @@ Bytes no longer pass through model context, but each file still has a server-sid
 - Upload every prepared file before calling `complete_skill_upload`, and pass every path back with its `upload_id`.
 - Never inline file bytes or base64 into a tool argument, and never read an upload or download URL's bytes into context. Stream to and from disk.
 - Publishing does not move existing preset bindings. Re-write the preset's `skills` list to pick up a new version.
-- Reject symlinked files and directories, and never send content from outside the selected skill root. The helper enforces this; do not work around it.
+- Reject symlinked files and directories, and never send content from outside the selected skill root. Check with `find . -type l` before preparing, and never work around a symlink by copying its target in.
 - The root file must be exactly `SKILL.md`, at the top level, and valid UTF-8. The server rejects a file set without it.
-- If the client cannot execute local scripts, say so and give the user the helper command to run. Do not substitute model-generated digests.
+- If the client cannot run local commands, say so and give the user the step 2 commands to run. Do not substitute model-generated digests.
 
 ## References
 

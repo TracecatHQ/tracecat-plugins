@@ -84,7 +84,6 @@ Every released change must bump both plugin manifests together.
 ## Validate
 
 ```bash
-python3 -m unittest discover -s tests
 python3 scripts/validate_manifests.py
 claude plugin validate --strict plugins/tracecat
 claude plugin validate --strict .
