@@ -11,10 +11,7 @@ plugins/tracecat/
 ├── .mcp.json                               # native Codex and Claude MCP config
 └── skills/
     ├── tracecat-mcp/                       # connect, route, navigate safely
-    ├── tracecat-automation-best-practices/ # workflow, table, run-python, preset authoring
-    ├── tracecat-slackbot-best-practices/   # Slack-facing automations and chatops
     ├── tracecat-workspace-chat/            # in-product tool and local-docs adapter
-    ├── tracecat-manage-skills/             # transfer a skill directory over MCP
     ├── tracecat-static-analysis/           # offline file triage, YARA, secret scanning
     ├── tracecat-decoding/                  # encoding, crypto, compression
     └── tracecat-log-analysis/              # duckdb, yq, jq over logs and exports
@@ -24,11 +21,11 @@ Every skill carries an `agents/openai.yaml` interface stub for Codex, and pushes
 own `references/` directory so agents load it only when the task calls for it. `tracecat-mcp` is
 the entry point: it covers connection and tool routing, and hands off to the domain skills.
 
-Three of these skills are also consumed by Tracecat itself. The in-product Workspace Chat copilot
-stages `tracecat-workspace-chat`, `tracecat-automation-best-practices`, and
-`tracecat-slackbot-best-practices` from this repository. The Tracecat application image adds the
-matching product documentation under the adapter's `references/docs/` directory at build time, so
-this repository remains the single authoring home for the skills without duplicating product docs.
+`tracecat-workspace-chat` is also consumed by Tracecat itself: the application image stages it
+for the in-product Workspace Chat copilot and adds the matching product documentation under its
+`references/docs/` directory at build time. Workflow and Slack bot authoring guidance lives in the
+Tracecat repository (`content/copilot-skills/`) and in the MCP server's
+`tracecat://platform/authoring-guide` and `tracecat://platform/dsl-reference` resources.
 
 ## Sandbox tools
 

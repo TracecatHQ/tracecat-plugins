@@ -20,8 +20,8 @@ Use Tracecat's remote MCP server as the control plane. Discover current workspac
 
 - Read [references/platform-concepts.md](references/platform-concepts.md) when the user is unfamiliar with drafts, published versions, registry actions, agent presets, or workspace scoping.
 - Read [references/tool-routing.md](references/tool-routing.md) when selecting tools across workflows, cases, tables, integrations, agents, or skills.
-- Use the `tracecat-manage-skills` skill for uploading or replacing a local skill directory. It covers building the upload metadata; publishing and re-binding the consuming preset are separate steps.
-- Use the `tracecat-automation-best-practices` skill for workflow, table, expression, and agent-preset authoring rules, and `tracecat-slackbot-best-practices` for Slack-facing automations. For product concepts or UI navigation, read [references/platform-concepts.md](references/platform-concepts.md) and the relevant Tracecat documentation. This skill stays responsible for external MCP connection and tool routing; `tracecat-workspace-chat` is the in-product adapter for Workspace Chat.
+- To upload or replace a local skill directory, follow the `prepare_skill_upload` tool description: send metadata only, `PUT` each file to its upload URL, then call `complete_skill_upload`. Publish with `publish_skill`; presets pick up the new version without an update.
+- For workflow, table, expression, and agent-preset authoring rules, read the `tracecat://platform/authoring-guide` and `tracecat://platform/dsl-reference` MCP resources. For product concepts or UI navigation, read [references/platform-concepts.md](references/platform-concepts.md) and the relevant Tracecat documentation. This skill stays responsible for external MCP connection and tool routing; `tracecat-workspace-chat` is the in-product adapter for Workspace Chat.
 
 ## Operating rules
 
