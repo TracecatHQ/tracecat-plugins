@@ -91,10 +91,8 @@ args:
 
 `update_agent_preset` builds its update payload by dropping every argument left at `None`, so
 an omitted `output_type`, `actions`, `skills`, or `mcp_integration_ids` is left unchanged
-rather than cleared. The consequence runs the other way: **there is no way to clear
-`output_type` from a preset over MCP** — passing `None` is indistinguishable from omitting it,
-and only an explicit `"output_type": null` on the REST `PATCH /agent/presets/{id}` body
-removes it. Removing a structured output contract is a UI or API edit, not an MCP one.
+rather than cleared. To remove a structured output contract, pass `clear_output_type: true`;
+passing `output_type: None` is indistinguishable from omitting it.
 
 Passing an empty list *does* clear a list field on `update_agent_preset`: `skills: []` detaches
 all skills, and `actions: []` on that MCP call clears the preset's action allowlist. This is the

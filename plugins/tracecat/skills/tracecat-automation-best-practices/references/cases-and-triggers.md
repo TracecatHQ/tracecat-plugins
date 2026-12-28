@@ -16,11 +16,8 @@ The payload a case trigger dispatches has this exact shape:
 - `${{ TRIGGER.tags }}` — a list of objects with `id`, `ref`, `name`, and `color`.
 - `${{ TRIGGER.workspace_id }}`.
 
-**There is no `TRIGGER.payload` key.** Tracecat's own DSL reference currently shows
-`case_payload: "${{ TRIGGER.payload }}"` in its case-trigger example; that example is wrong and
-resolves to nothing. Use `TRIGGER.case_id` to fetch the case, and `TRIGGER.event.data` for what
-changed. If you have seen that example, unlearn it — it is the most likely reason a
-case-triggered workflow receives an empty input.
+**There is no `TRIGGER.payload` key**; it resolves to nothing. Use `TRIGGER.case_id` to fetch
+the case, and `TRIGGER.event.data` for what changed.
 
 The full case record is not in the payload. When the workflow needs the case's status,
 severity, fields, or comments, call `core.cases.get_case` with `${{ TRIGGER.case_id }}`.

@@ -8,13 +8,13 @@ The bundled endpoint is:
 https://platform.tracecat.com/mcp
 ```
 
-Use the client's OAuth flow when supported. Agent Plugins v1 intentionally leaves OAuth discovery, interaction, and credential storage to the client, so the plugin does not contain credentials or authorization headers.
+Use the client's OAuth flow when supported. OAuth discovery, interaction, and credential storage are left to the client, so the plugin does not contain credentials or authorization headers.
 
 If a client does not support MCP OAuth, configure a Tracecat personal access token in that client's secure MCP settings as an `Authorization: Bearer ...` header. Never commit that header to this repository or place it in a skill file.
 
 ## Self-hosted Tracecat
 
-Override the Tracecat MCP URL in the client's local configuration with the deployment's `/mcp` endpoint. The portable and native manifests intentionally use Tracecat Cloud as their safe default and do not interpolate environment variables into remote URLs.
+Override the Tracecat MCP URL in the client's local configuration with the deployment's `/mcp` endpoint. The bundled manifests intentionally use Tracecat Cloud as their safe default and do not interpolate environment variables into remote URLs.
 
 ## Connection checks
 

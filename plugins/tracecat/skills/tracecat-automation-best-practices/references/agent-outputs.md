@@ -40,7 +40,7 @@ The string form `'list[{"finding": "str", "severity": "str"}]'` appears in Trace
 reference. That is an `ai.action` shape, **not** a preset `output_type`; passing it to a preset
 fails validation. For structured objects on a preset, pass a JSON Schema dict.
 
-`update_agent_preset` cannot clear an `output_type` once set — see
+To remove an `output_type`, call `update_agent_preset` with `clear_output_type: true` — see
 [agent-presets](agent-presets.md) for the partial-update semantics.
 
 ## Dry runs need no schema

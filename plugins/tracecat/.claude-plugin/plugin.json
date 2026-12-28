@@ -1,6 +1,6 @@
 {
   "name": "tracecat",
-  "version": "0.7.1",
+  "version": "0.7.4",
   "description": "Operate Tracecat safely through its MCP server and platform workflows.",
   "author": {
     "name": "Tracecat"
